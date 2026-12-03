@@ -1,0 +1,728 @@
+-- ===================================================
+-- DRAGON MENU (BETA)
+-- ===================================================
+local Players=game:GetService("Players")
+local Lighting=game:GetService("Lighting")
+local CoreGui=game:GetService("CoreGui")
+local RunService=game:GetService("RunService")
+local localPlayer=Players.LocalPlayer
+
+if CoreGui:FindFirstChild("DragonMenuGui") then
+	CoreGui:FindFirstChild("DragonMenuGui"):Destroy()
+end
+
+-- ---------------------------------------------------
+-- UI & FUNCTIONS
+-- ---------------------------------------------------
+local singleUseKey="DRAGON49"
+local reusableKey="DRAGON49"
+local isSingleKeyUsed=false
+
+local RED_ACCENT = Color3.fromRGB(220,30,40)
+local RED_ACCENT_DARK = Color3.fromRGB(150,20,30)
+local PANEL_BG = Color3.fromRGB(28,18,19)
+local PANEL_BG2 = Color3.fromRGB(38,22,23)
+
+local screenGui=Instance.new("ScreenGui")
+screenGui.Name="DragonMenuGui"
+screenGui.ResetOnSpawn=false
+screenGui.Parent=localPlayer:FindFirstChild("PlayerGui") or CoreGui
+
+local keyFrame=Instance.new("Frame")
+keyFrame.Size=UDim2.new(0,280,0,160)
+keyFrame.Position=UDim2.new(0.5,-140,0.5,-80)
+keyFrame.BackgroundColor3=PANEL_BG
+keyFrame.BorderSizePixel=0
+keyFrame.Active=true
+keyFrame.Draggable=true
+keyFrame.ZIndex=20
+keyFrame.Parent=screenGui
+
+local keyCorner=Instance.new("UICorner")
+keyCorner.CornerRadius=UDim.new(0,10)
+keyCorner.Parent=keyFrame
+
+local keyStroke=Instance.new("UIStroke")
+keyStroke.Color=RED_ACCENT
+keyStroke.Thickness=1.5
+keyStroke.Parent=keyFrame
+
+local keyTitle=Instance.new("TextLabel")
+keyTitle.Size=UDim2.new(1,-50,0,30)
+keyTitle.Position=UDim2.new(0,5,0,5)
+keyTitle.TextWrapped=true
+keyTitle.BackgroundTransparency=1
+keyTitle.Text="DRAGON - Access Key Required"
+keyTitle.TextColor3=Color3.fromRGB(255,255,255)
+keyTitle.TextSize=14
+keyTitle.Font=Enum.Font.SourceSansBold
+keyTitle.ZIndex=20
+keyTitle.Parent=keyFrame
+
+local keyTextBox=Instance.new("TextBox")
+keyTextBox.Size=UDim2.new(1,-40,0,35)
+keyTextBox.Position=UDim2.new(0,20,0,45)
+keyTextBox.BackgroundColor3=PANEL_BG2
+keyTextBox.Text=""
+keyTextBox.PlaceholderText="Enter Key Here..."
+keyTextBox.TextColor3=Color3.fromRGB(255,255,255)
+keyTextBox.PlaceholderColor3=Color3.fromRGB(150,150,150)
+keyTextBox.TextSize=13
+keyTextBox.Font=Enum.Font.SourceSans
+keyTextBox.ZIndex=20
+keyTextBox.Parent=keyFrame
+
+local keyBoxCorner=Instance.new("UICorner")
+keyBoxCorner.CornerRadius=UDim.new(0,6)
+keyBoxCorner.Parent=keyTextBox
+
+local submitKeyBtn=Instance.new("TextButton")
+submitKeyBtn.Size=UDim2.new(1,-40,0,35)
+submitKeyBtn.Position=UDim2.new(0,20,0,95)
+submitKeyBtn.BackgroundColor3=RED_ACCENT
+submitKeyBtn.Text="Verify Key"
+submitKeyBtn.TextColor3=Color3.fromRGB(255,255,255)
+submitKeyBtn.TextSize=13
+submitKeyBtn.Font=Enum.Font.SourceSansBold
+submitKeyBtn.ZIndex=20
+submitKeyBtn.Parent=keyFrame
+
+local submitCorner=Instance.new("UICorner")
+submitCorner.CornerRadius=UDim.new(0,6)
+submitCorner.Parent=submitKeyBtn
+
+-- Main UI
+local mainFrame=Instance.new("Frame")
+mainFrame.Size=UDim2.new(0,280,0,220)
+mainFrame.Position=UDim2.new(0.5,-140,0.5,-110)
+mainFrame.BackgroundColor3=PANEL_BG
+mainFrame.BorderSizePixel=0
+mainFrame.Active=true
+mainFrame.Draggable=true
+mainFrame.Visible=false
+mainFrame.Parent=screenGui
+
+local frameCorner=Instance.new("UICorner")
+frameCorner.CornerRadius=UDim.new(0,10)
+frameCorner.Parent=mainFrame
+
+local frameStroke=Instance.new("UIStroke")
+frameStroke.Color=RED_ACCENT
+frameStroke.Thickness=1.5
+frameStroke.Parent=mainFrame
+
+local titleLabel=Instance.new("TextLabel")
+titleLabel.Size=UDim2.new(1,-85,0,30)
+titleLabel.Position=UDim2.new(0,12,0,2)
+titleLabel.BackgroundTransparency=1
+titleLabel.Text="DRAGON (BETA)"
+titleLabel.TextColor3=RED_ACCENT
+titleLabel.TextXAlignment=Enum.TextXAlignment.Left
+titleLabel.TextSize=14
+titleLabel.Font=Enum.Font.SourceSansBold
+titleLabel.Parent=mainFrame
+
+local closeButton=Instance.new("TextButton")
+closeButton.Size=UDim2.new(0,22,0,22)
+closeButton.Position=UDim2.new(1,-28,0,6)
+closeButton.BackgroundColor3=RED_ACCENT_DARK
+closeButton.Text="X"
+closeButton.TextColor3=Color3.fromRGB(255,255,255)
+closeButton.TextSize=12
+closeButton.Font=Enum.Font.SourceSansBold
+closeButton.Parent=mainFrame
+
+local closeCorner=Instance.new("UICorner")
+closeCorner.CornerRadius=UDim.new(0,6)
+closeCorner.Parent=closeButton
+
+local scrollFrame=Instance.new("ScrollingFrame")
+scrollFrame.Size=UDim2.new(1,-10,1,-40)
+scrollFrame.Position=UDim2.new(0,5,0,35)
+scrollFrame.BackgroundTransparency=1
+scrollFrame.BorderSizePixel=0
+scrollFrame.ScrollBarThickness=5
+scrollFrame.ScrollBarImageColor3=RED_ACCENT
+scrollFrame.CanvasSize=UDim2.new(0,0,0,270)
+scrollFrame.Parent=mainFrame
+
+local function createMenuButton(name,text,posY)
+	local btn=Instance.new("TextButton")
+	btn.Name=name
+	btn.Size=UDim2.new(1,-20,0,36)
+	btn.Position=UDim2.new(0,8,0,posY)
+	btn.BackgroundColor3=RED_ACCENT_DARK
+	btn.Text=text
+	btn.TextColor3=Color3.fromRGB(255,255,255)
+	btn.TextSize=12
+	btn.Font=Enum.Font.SourceSansBold
+	btn.Parent=scrollFrame
+	local corner=Instance.new("UICorner")
+	corner.CornerRadius=UDim.new(0,6)
+	corner.Parent=btn
+	return btn
+end
+
+local removeTextureButton=createMenuButton("RemoveTextureBtn","Remove Textures (Medium Dark): [ OFF ]",5)
+local shrinkEffectButton=createMenuButton("ShrinkEffectBtn","Shrink All Effects: [ OFF ]",47)
+local espButton=createMenuButton("ESPBtn","Red Highlight & Name ESP: [ OFF ]",89)
+local clearFogLoopButton=createMenuButton("ClearFogLoopBtn","Loop Clear Fog & Light: [ OFF ]",131)
+local galaxySkyButton=createMenuButton("GalaxySkyBtn","Red Galaxy Sky Mode: [ OFF ]",173)
+
+local walkDashButton=Instance.new("TextButton")
+walkDashButton.Name="WalkDashBtn"
+walkDashButton.Size=UDim2.new(1,-80,0,36)
+walkDashButton.Position=UDim2.new(0,8,0,215)
+walkDashButton.BackgroundColor3=RED_ACCENT_DARK
+walkDashButton.Text="Walk Dash: [ OFF ]"
+walkDashButton.TextColor3=Color3.fromRGB(255,255,255)
+walkDashButton.TextSize=12
+walkDashButton.Font=Enum.Font.SourceSansBold
+walkDashButton.Parent=scrollFrame
+
+local walkDashCorner=Instance.new("UICorner")
+walkDashCorner.CornerRadius=UDim.new(0,6)
+walkDashCorner.Parent=walkDashButton
+
+local speedInputBox=Instance.new("TextBox")
+speedInputBox.Name="SpeedInputBox"
+speedInputBox.Size=UDim2.new(0,55,0,36)
+speedInputBox.Position=UDim2.new(1,-67,0,215)
+speedInputBox.BackgroundColor3=PANEL_BG2
+speedInputBox.Text="1.2"
+speedInputBox.PlaceholderText="Speed"
+speedInputBox.TextColor3=RED_ACCENT
+speedInputBox.TextSize=12
+speedInputBox.Font=Enum.Font.SourceSansBold
+speedInputBox.Parent=scrollFrame
+
+local speedInputCorner=Instance.new("UICorner")
+speedInputCorner.CornerRadius=UDim.new(0,6)
+speedInputCorner.Parent=speedInputBox
+
+local openButton=Instance.new("TextButton")
+openButton.Size=UDim2.new(0,100,0,30)
+openButton.Position=UDim2.new(0,15,0.5,-15)
+openButton.BackgroundColor3=PANEL_BG2
+openButton.Text="Open DRAGON"
+openButton.TextColor3=RED_ACCENT
+openButton.TextSize=12
+openButton.Font=Enum.Font.SourceSansBold
+openButton.Visible=false
+openButton.Parent=screenGui
+
+local openCorner=Instance.new("UICorner")
+openCorner.CornerRadius=UDim.new(0,6)
+openCorner.Parent=openButton
+
+-- ---------------------------------------------------
+-- LANGUAGE (TH / EN)
+-- ---------------------------------------------------
+local currentLang="TH"          -- เปลี่ยนค่าเริ่มต้นได้: "TH" หรือ "EN"
+local keyStatus="required"      -- required / used / invalid
+
+local STRINGS={
+	EN={
+		keyTitle="DRAGON - Access Key Required",
+		keyPlaceholder="Enter Key Here...",
+		verify="Verify Key",
+		keyUsed="Key Already Used!",
+		keyInvalid="Invalid Key! Try Again.",
+		openBtn="Open DRAGON",
+		removeTex="Remove Textures (Medium Dark)",
+		shrink="Shrink All Effects",
+		esp="Rainbow ESP",
+		fog="Loop Clear Fog & Light",
+		galaxy="Red Galaxy Sky Mode",
+		dash="Walk Dash",
+		speed="Speed",
+		on="ON",
+		off="OFF",
+		langBtn="TH",
+	},
+	TH={
+		keyTitle="DRAGON - ต้องใส่คีย์",
+		keyPlaceholder="ใส่คีย์ที่นี่...",
+		verify="ตรวจสอบคีย์",
+		keyUsed="คีย์ถูกใช้ไปแล้ว!",
+		keyInvalid="คีย์ไม่ถูกต้อง ลองใหม่",
+		openBtn="เปิด DRAGON",
+		removeTex="ลบเท็กซ์เจอร์ (มืดปานกลาง)",
+		shrink="ย่อเอฟเฟกต์ทั้งหมด",
+		esp="มองสีรุ้ง",
+		fog="ลูปล้างหมอก & แสง",
+		galaxy="โหมดท้องฟ้ากาแล็กซีแดง",
+		dash="วิ่งพุ่ง",
+		speed="ความเร็ว",
+		on="เปิด",
+		off="ปิด",
+		langBtn="EN",
+	},
+}
+
+local function tr(key)
+	return STRINGS[currentLang][key]
+end
+
+local function stateLabel(isOn)
+	return "[ "..(isOn and tr("on") or tr("off")).." ]"
+end
+
+local langButtons={}
+local function makeLangButton(parent,position)
+	local b=Instance.new("TextButton")
+	b.Size=UDim2.new(0,38,0,22)
+	b.Position=position
+	b.BackgroundColor3=RED_ACCENT_DARK
+	b.TextColor3=Color3.fromRGB(255,255,255)
+	b.TextSize=12
+	b.Font=Enum.Font.SourceSansBold
+	b.ZIndex=21
+	b.Parent=parent
+	local c=Instance.new("UICorner")
+	c.CornerRadius=UDim.new(0,6)
+	c.Parent=b
+	table.insert(langButtons,b)
+	return b
+end
+
+local keyLangButton=makeLangButton(keyFrame,UDim2.new(1,-44,0,9))
+local mainLangButton=makeLangButton(mainFrame,UDim2.new(1,-72,0,6))
+
+-- State
+local removeTexturesEnabled=false
+local originalParts={}
+local shrinkEffectsEnabled=false
+local shrinkConnection=nil
+local espEnabled=false
+local espConnections={}
+local clearFogLoopEnabled=false
+local galaxySkyEnabled=false
+local originalSky=nil
+local originalLightingSettings={}
+
+local walkDashEnabled=false
+local walkDashConnection=nil
+
+local function refreshTexts()
+	-- key window
+	if keyStatus=="used" then
+		keyTitle.Text=tr("keyUsed")
+	elseif keyStatus=="invalid" then
+		keyTitle.Text=tr("keyInvalid")
+	else
+		keyTitle.Text=tr("keyTitle")
+	end
+	keyTextBox.PlaceholderText=tr("keyPlaceholder")
+	submitKeyBtn.Text=tr("verify")
+
+	-- main window
+	removeTextureButton.Text=tr("removeTex")..": "..stateLabel(removeTexturesEnabled)
+	shrinkEffectButton.Text=tr("shrink")..": "..stateLabel(shrinkEffectsEnabled)
+	espButton.Text=tr("esp")..": "..stateLabel(espEnabled)
+	clearFogLoopButton.Text=tr("fog")..": "..stateLabel(clearFogLoopEnabled)
+	galaxySkyButton.Text=tr("galaxy")..": "..stateLabel(galaxySkyEnabled)
+	walkDashButton.Text=tr("dash")..": "..stateLabel(walkDashEnabled)
+	speedInputBox.PlaceholderText=tr("speed")
+	openButton.Text=tr("openBtn")
+
+	for _,b in ipairs(langButtons) do
+		b.Text=tr("langBtn")
+	end
+end
+
+local function toggleLanguage()
+	currentLang=(currentLang=="TH") and "EN" or "TH"
+	refreshTexts()
+end
+
+keyLangButton.MouseButton1Click:Connect(toggleLanguage)
+mainLangButton.MouseButton1Click:Connect(toggleLanguage)
+
+local function isCharacter(object)
+	for _,player in ipairs(Players:GetPlayers()) do
+		if player.Character and object:IsDescendantOf(player.Character) then
+			return true
+		end
+	end
+	return false
+end
+
+-- 1. Remove Textures
+local function toggleRemoveTextures()
+	removeTexturesEnabled = not removeTexturesEnabled
+	if removeTexturesEnabled then
+		refreshTexts()
+		removeTextureButton.BackgroundColor3 = RED_ACCENT
+
+		for _, v in ipairs(workspace:GetDescendants()) do
+			if not isCharacter(v) then
+				if v:IsA("Texture") or v:IsA("Decal") then
+					v.Transparency = 1
+				elseif v:IsA("BasePart") then
+					if not originalParts[v] then
+						originalParts[v] = {Material = v.Material, Color = v.Color}
+					end
+					v.Material = Enum.Material.SmoothPlastic
+					v.Color = Color3.fromRGB(80, 80, 85)
+				end
+			end
+		end
+	else
+		refreshTexts()
+		removeTextureButton.BackgroundColor3 = RED_ACCENT_DARK
+
+		for v, props in pairs(originalParts) do
+			if v and v.Parent then
+				v.Material = props.Material
+				v.Color = props.Color
+			end
+		end
+		for _, v in ipairs(workspace:GetDescendants()) do
+			if (v:IsA("Texture") or v:IsA("Decal")) and not isCharacter(v) then
+				v.Transparency = 0
+			end
+		end
+		originalParts = {}
+	end
+end
+
+-- 2. Walk Dash
+local function toggleWalkDash()
+	walkDashEnabled = not walkDashEnabled
+	if walkDashEnabled then
+		refreshTexts()
+		walkDashButton.BackgroundColor3 = RED_ACCENT
+
+		walkDashConnection = RunService.RenderStepped:Connect(function()
+			if walkDashEnabled and localPlayer.Character then
+				local hum = localPlayer.Character:FindFirstChild("Humanoid")
+				local hrp = localPlayer.Character:FindFirstChild("HumanoidRootPart")
+				local customSpeed = tonumber(speedInputBox.Text) or 1.2
+
+				if hum and hrp and hum.MoveDirection.Magnitude > 0 then
+					hrp.CFrame = hrp.CFrame + (hum.MoveDirection * customSpeed)
+				end
+			end
+		end)
+	else
+		refreshTexts()
+		walkDashButton.BackgroundColor3 = RED_ACCENT_DARK
+
+		if walkDashConnection then
+			walkDashConnection:Disconnect()
+			walkDashConnection = nil
+		end
+	end
+end
+
+-- 3. Shrink Effects
+local function makeEffectTiny(obj)
+	if not isCharacter(obj) then
+		if obj:IsA("ParticleEmitter") then
+			obj.Size = NumberSequence.new(0.001)
+		elseif obj:IsA("Trail") then
+			obj.WidthScale = NumberSequence.new(0.001)
+		elseif obj:IsA("Smoke") or obj:IsA("Fire") or obj:IsA("Sparkles") then
+			obj.Size = 0.001
+		elseif obj:IsA("Beam") then
+			obj.Width0 = 0.001
+			obj.Width1 = 0.001
+		elseif obj:IsA("Light") then
+			obj.Range = 0.001
+		end
+	end
+end
+
+local function toggleShrinkEffects()
+	shrinkEffectsEnabled = not shrinkEffectsEnabled
+	if shrinkEffectsEnabled then
+		refreshTexts()
+		shrinkEffectButton.BackgroundColor3 = RED_ACCENT
+
+		for _,obj in ipairs(workspace:GetDescendants()) do
+			makeEffectTiny(obj)
+		end
+		shrinkConnection = workspace.DescendantAdded:Connect(function(obj)
+			if shrinkEffectsEnabled then
+				task.defer(function() makeEffectTiny(obj) end)
+			end
+		end)
+	else
+		refreshTexts()
+		shrinkEffectButton.BackgroundColor3 = RED_ACCENT_DARK
+		if shrinkConnection then
+			shrinkConnection:Disconnect()
+			shrinkConnection = nil
+		end
+	end
+end
+
+-- 4. ESP สีรุ้ง (Rainbow ESP): ไฮไลต์ + ระยะ (m) + เส้น Snapline  (ไม่มีชื่อแล้ว)
+local espLines={}
+local espRenderConn=nil
+
+local function getLine(player)
+	local line=espLines[player]
+	if line and line.Parent then return line end
+	line=Instance.new("Frame")
+	line.Name="SnaplineESP"
+	line.AnchorPoint=Vector2.new(0.5,0.5)
+	line.BorderSizePixel=0
+	line.Size=UDim2.new(0,0,0,2)
+	line.Visible=false
+	line.ZIndex=5
+	line.Parent=screenGui
+	espLines[player]=line
+	return line
+end
+
+local function applyESP(player)
+	if not player or player==localPlayer then return end
+	local char=player.Character
+	if not char then return end
+	local head=char:WaitForChild("Head",5)
+	if not head then return end
+
+	if not char:FindFirstChild("PlayerRainbowESP") then
+		local hl=Instance.new("Highlight")
+		hl.Name="PlayerRainbowESP"
+		hl.FillColor=Color3.fromRGB(255,0,0)
+		hl.FillTransparency=0.4
+		hl.OutlineColor=Color3.fromRGB(255,255,255)
+		hl.OutlineTransparency=0
+		hl.Adornee=char
+		hl.Parent=char
+	end
+
+	if not head:FindFirstChild("PlayerDistanceESP") then
+		local bb=Instance.new("BillboardGui")
+		bb.Name="PlayerDistanceESP"
+		bb.Adornee=head
+		bb.Size=UDim2.new(0,80,0,20)
+		bb.StudsOffset=Vector3.new(0,2.5,0)
+		bb.AlwaysOnTop=true
+		bb.Parent=head
+
+		local lbl=Instance.new("TextLabel")
+		lbl.Size=UDim2.new(1,0,1,0)
+		lbl.BackgroundTransparency=1
+		lbl.Text=""
+		lbl.TextColor3=Color3.fromRGB(255,255,255)
+		lbl.TextStrokeTransparency=0.3
+		lbl.TextStrokeColor3=Color3.fromRGB(0,0,0)
+		lbl.TextSize=14
+		lbl.Font=Enum.Font.SourceSansBold
+		lbl.Parent=bb
+	end
+end
+
+local function removeESP(player)
+	local line=espLines[player]
+	if line then line:Destroy() espLines[player]=nil end
+	local char=player and player.Character
+	if not char then return end
+	local hl=char:FindFirstChild("PlayerRainbowESP")
+	if hl then hl:Destroy() end
+	local head=char:FindFirstChild("Head")
+	if head then
+		local tag=head:FindFirstChild("PlayerDistanceESP")
+		if tag then tag:Destroy() end
+	end
+end
+
+local function updateESP()
+	local cam=workspace.CurrentCamera
+	if not cam then return end
+	local color=Color3.fromHSV((tick()%5)/5,1,1) -- สีรุ้งวนตลอด
+	local origin=Vector2.new(screenGui.AbsoluteSize.X/2,screenGui.AbsoluteSize.Y)
+
+	for _,p in ipairs(Players:GetPlayers()) do
+		if p~=localPlayer then
+			local char=p.Character
+			local hrp=char and char:FindFirstChild("HumanoidRootPart")
+			local hl=char and char:FindFirstChild("PlayerRainbowESP")
+			if hl then hl.FillColor=color end
+
+			local head=char and char:FindFirstChild("Head")
+			local tag=head and head:FindFirstChild("PlayerDistanceESP")
+			local lbl=tag and tag:FindFirstChildOfClass("TextLabel")
+			if lbl then
+				lbl.TextColor3=color
+				if hrp then
+					lbl.Text=math.floor((hrp.Position-cam.CFrame.Position).Magnitude).."m"
+				end
+			end
+
+			local line=getLine(p)
+			if hrp then
+				local pos,onScreen=cam:WorldToScreenPoint(hrp.Position)
+				if onScreen then
+					local target=Vector2.new(pos.X,pos.Y)
+					local d=target-origin
+					line.Size=UDim2.new(0,d.Magnitude,0,2)
+					line.Position=UDim2.new(0,(origin.X+target.X)/2,0,(origin.Y+target.Y)/2)
+					line.Rotation=math.deg(math.atan2(d.Y,d.X))
+					line.BackgroundColor3=color
+					line.Visible=true
+				else
+					line.Visible=false
+				end
+			else
+				line.Visible=false
+			end
+		end
+	end
+end
+
+local function setupPlayerESP(player)
+	if player==localPlayer then return end
+	if player.Character then applyESP(player) end
+	local conn=player.CharacterAdded:Connect(function(char)
+		if espEnabled then
+			char:WaitForChild("HumanoidRootPart",5)
+			applyESP(player)
+		end
+	end)
+	table.insert(espConnections,conn)
+end
+
+local function togglePlayerESP()
+	espEnabled=not espEnabled
+	if espEnabled then
+		refreshTexts()
+		espButton.BackgroundColor3=RED_ACCENT
+		for _,p in ipairs(Players:GetPlayers()) do setupPlayerESP(p) end
+		table.insert(espConnections,Players.PlayerAdded:Connect(function(p) setupPlayerESP(p) end))
+		table.insert(espConnections,Players.PlayerRemoving:Connect(function(p)
+			local line=espLines[p]
+			if line then line:Destroy() espLines[p]=nil end
+		end))
+		espRenderConn=RunService.RenderStepped:Connect(updateESP)
+	else
+		refreshTexts()
+		espButton.BackgroundColor3=RED_ACCENT_DARK
+		if espRenderConn then espRenderConn:Disconnect() espRenderConn=nil end
+		for _,conn in ipairs(espConnections) do conn:Disconnect() end
+		espConnections={}
+		for _,p in ipairs(Players:GetPlayers()) do removeESP(p) end
+		for p,line in pairs(espLines) do line:Destroy() espLines[p]=nil end
+	end
+end
+
+-- 5. Clear Fog
+local function toggleClearFogLoop()
+	clearFogLoopEnabled=not clearFogLoopEnabled
+	if clearFogLoopEnabled then
+		refreshTexts()
+		clearFogLoopButton.BackgroundColor3=RED_ACCENT
+		task.spawn(function()
+			while clearFogLoopEnabled do
+				for _,v in ipairs(Lighting:GetChildren()) do
+					if v:IsA("PostEffect") or v:IsA("Atmosphere") or v:IsA("Clouds") then
+						v:Destroy()
+					end
+				end
+				Lighting.FogEnd=100000
+				Lighting.GlobalShadows=false
+				task.wait(0.5)
+			end
+		end)
+	else
+		refreshTexts()
+		clearFogLoopButton.BackgroundColor3=RED_ACCENT_DARK
+	end
+end
+
+-- 6. Red Galaxy Sky
+local function toggleGalaxySky()
+	galaxySkyEnabled=not galaxySkyEnabled
+	if galaxySkyEnabled then
+		refreshTexts()
+		galaxySkyButton.BackgroundColor3=RED_ACCENT
+
+		originalLightingSettings = {
+			Ambient = Lighting.Ambient,
+			OutdoorAmbient = Lighting.OutdoorAmbient,
+			FogColor = Lighting.FogColor
+		}
+
+		originalSky=Lighting:FindFirstChildOfClass("Sky")
+		if originalSky then
+			originalSky.Parent=nil
+		end
+
+		local gSky=Instance.new("Sky")
+		gSky.Name="CustomDragonSky"
+		local redSkyAsset="rbxassetid://12064107"
+		gSky.SkyboxBk=redSkyAsset
+		gSky.SkyboxDn=redSkyAsset
+		gSky.SkyboxFt=redSkyAsset
+		gSky.SkyboxLf=redSkyAsset
+		gSky.SkyboxRt=redSkyAsset
+		gSky.SkyboxUp=redSkyAsset
+		gSky.StarCount=4000
+		gSky.Parent=Lighting
+
+		Lighting.Ambient = Color3.fromRGB(120, 10, 15)
+		Lighting.OutdoorAmbient = Color3.fromRGB(160, 15, 20)
+		Lighting.FogColor = Color3.fromRGB(100, 10, 15)
+	else
+		refreshTexts()
+		galaxySkyButton.BackgroundColor3=RED_ACCENT_DARK
+
+		local customSky=Lighting:FindFirstChild("CustomDragonSky")
+		if customSky then customSky:Destroy() end
+		if originalSky then originalSky.Parent=Lighting end
+
+		if originalLightingSettings.Ambient then
+			Lighting.Ambient = originalLightingSettings.Ambient
+			Lighting.OutdoorAmbient = originalLightingSettings.OutdoorAmbient
+			Lighting.FogColor = originalLightingSettings.FogColor
+		end
+	end
+end
+
+local function startMainUIProcess()
+	keyFrame:Destroy()
+	mainFrame.Visible=true
+end
+
+submitKeyBtn.MouseButton1Click:Connect(function()
+	local input=keyTextBox.Text
+	if input==reusableKey then
+		startMainUIProcess()
+	elseif input==singleUseKey then
+		if not isSingleKeyUsed then
+			isSingleKeyUsed=true
+			startMainUIProcess()
+		else
+			keyStatus="used"
+			refreshTexts()
+			keyTitle.TextColor3=Color3.fromRGB(255,60,60)
+		end
+	else
+		keyStatus="invalid"
+		refreshTexts()
+		keyTitle.TextColor3=Color3.fromRGB(255,60,60)
+	end
+end)
+
+closeButton.MouseButton1Click:Connect(function()
+	mainFrame.Visible=false
+	openButton.Visible=true
+end)
+
+openButton.MouseButton1Click:Connect(function()
+	mainFrame.Visible=true
+	openButton.Visible=false
+end)
+
+removeTextureButton.MouseButton1Click:Connect(toggleRemoveTextures)
+shrinkEffectButton.MouseButton1Click:Connect(toggleShrinkEffects)
+espButton.MouseButton1Click:Connect(togglePlayerESP)
+clearFogLoopButton.MouseButton1Click:Connect(toggleClearFogLoop)
+galaxySkyButton.MouseButton1Click:Connect(toggleGalaxySky)
+walkDashButton.MouseButton1Click:Connect(toggleWalkDash)
+
+refreshTexts()
